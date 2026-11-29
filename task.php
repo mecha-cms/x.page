@@ -6,6 +6,14 @@ if (version_compare(VERSION, '4.0.0', '<')) {
 
 if ('POST' === $_SERVER['REQUEST_METHOD'] && is_array($r = $_POST['x']['page'] ?? 0)) {
     $style = $r['state']['x'] ?? 'txt';
+    // Ensure that every target file resolves to a regular file located within the `LOT` directory. A crafted
+    // file key may otherwise contain parent directory segment(s) that escape `LOT` and let the conversion
+    // routine below overwrite and delete arbitrary file(s) on the server.
+    foreach (array_keys($r['files'] ?? []) as $k) {
+        if (!is_string($k) || !is_file($f = path(LOT . $k)) || 0 !== strpos($f, LOT . D)) {
+            throw new RuntimeException('Invalid file: `' . LOT . $k . '`');
+        }
+    }
     if ($keep = !empty($r['state']['keep'])) {
         foreach ($r['files'] as $k => $v) {
             if (!is_file($f = path(LOT . $k))) {
