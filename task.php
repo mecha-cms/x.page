@@ -6,17 +6,9 @@ if (version_compare(VERSION, '4.0.0', '<')) {
 
 if ('POST' === $_SERVER['REQUEST_METHOD'] && is_array($r = $_POST['x']['page'] ?? 0)) {
     $style = $r['state']['x'] ?? 'txt';
-    // Ensure that every target file resolves to a regular file located within the `LOT` directory. A crafted
-    // file key may otherwise contain parent directory segment(s) that escape `LOT` and let the conversion
-    // routine below overwrite and delete arbitrary file(s) on the server.
-    foreach (array_keys($r['files'] ?? []) as $k) {
-        if (!is_string($k) || !is_file($f = path(LOT . $k)) || 0 !== strpos($f, LOT . D)) {
-            throw new RuntimeException('Invalid file: `' . LOT . $k . '`');
-        }
-    }
     if ($keep = !empty($r['state']['keep'])) {
         foreach ($r['files'] as $k => $v) {
-            if (!is_file($f = path(LOT . $k))) {
+            if (!is_string($k) || !is_file($f = path(LOT . $k))) {
                 throw new RuntimeException('Not a file: `' . $f . '`');
             }
             $ff = LOT . D . 'trash' . D . date('Y-m-d') . D . 'lot' . strtr($k, ['/' => D]);
@@ -30,7 +22,13 @@ if ('POST' === $_SERVER['REQUEST_METHOD'] && is_array($r = $_POST['x']['page'] ?
         }
     }
     foreach ($r['files'] as $k => $v) {
-        $x = pathinfo($f = path(LOT . $k), PATHINFO_EXTENSION);
+        // Ensure that every target file resolves to a regular file located within the `LOT` directory. A crafted file
+        // key may otherwise contain parent directory segment(s) that escape `LOT` and let the conversion routine below
+        // overwrite and delete arbitrary file(s) on the server.
+        if (!is_string($k) || !is_file($f = path(LOT . $k))) {
+            throw new RuntimeException('Invalid file: `' . $f . '`');
+        }
+        $x = pathinfo($f, PATHINFO_EXTENSION);
         // Convert page’s data
         if ('data' === $x) {
             if (!is_dir($d = dirname($f) . D . '+') && !mkdir($d, 0700, true) && !is_dir($d)) {
