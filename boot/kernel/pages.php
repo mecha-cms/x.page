@@ -79,8 +79,8 @@ class Pages extends Batch {
     }
 
     public function find($valid) {
-        return parent::find(cue(function ($v, $k) use ($valid) {
-            return fire($valid, [$this->page($v), $k], $this);
+        return parent::find(tie(function ($v, $k) use ($valid) {
+            return hit($valid, [$this->page($v), $k], $this);
         }, $this));
     }
 
@@ -95,8 +95,8 @@ class Pages extends Batch {
     }
 
     public function is($valid, $keys = false) {
-        return parent::is(cue(function ($v, $k) use ($valid) {
-            return fire($valid, [$this->page($v), $k], $this);
+        return parent::is(tie(function ($v, $k) use ($valid) {
+            return hit($valid, [$this->page($v), $k], $this);
         }, $this), $keys);
     }
 
@@ -109,14 +109,14 @@ class Pages extends Batch {
     }
 
     public function map(callable $at) {
-        return parent::map(cue(function ($v, $k) use ($at) {
-            return fire($at, [$this->page($v), $k], $this);
+        return parent::map(tie(function ($v, $k) use ($at) {
+            return hit($at, [$this->page($v), $k], $this);
         }, $this));
     }
 
     public function not($valid, $keys = false) {
-        return parent::not(cue(function ($v, $k) use ($valid) {
-            return fire($valid, [$this->page($v), $k], $this);
+        return parent::not(tie(function ($v, $k) use ($valid) {
+            return hit($valid, [$this->page($v), $k], $this);
         }, $this), $keys);
     }
 
@@ -199,11 +199,11 @@ class Pages extends Batch {
                 return $value;
             };
         }
-        $c = cue($value, $this);
         $lot =& $this->lot;
+        $t = tie($value, $this);
         foreach ($lot as $k => &$v) {
             $v = is_string($v) && is_file($v) ? ['path' => $v] : (array) $v;
-            $deep ? set($v, $key, $c($this->page($v), $k)) : ($v[$key] = $c($this->page($v), $k));
+            $deep ? set($v, $key, $t($this->page($v), $k)) : ($v[$key] = $t($this->page($v), $k));
         }
         unset($lot, $v);
         return $this;

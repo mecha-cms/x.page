@@ -31,7 +31,7 @@ namespace {
 
 namespace x\page {
     function route($content, $path, $query, $hash) {
-        return \Hook::fire('route.page', [$content, $path, $query, $hash]);
+        return \Hook::hit('route.page', [$content, $path, $query, $hash]);
     }
     function route__page($content, $path, $query, $hash) {
         // This conditional statement is not mandatory, but it is a good practice to be stated given that hook(s) are

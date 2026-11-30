@@ -37,7 +37,7 @@ class Page extends File {
             return $value;
         }
         foreach ($hooks as $h) {
-            if (null !== ($v = Hook::fire($h . '.' . $kin, [$value, $lot], $this))) {
+            if (null !== ($v = Hook::hit($h . '.' . $kin, [$value, $lot], $this))) {
                 if ($lot && !is_string($v) && is_callable($v)) {
                     $v = $v(...$lot);
                 }
