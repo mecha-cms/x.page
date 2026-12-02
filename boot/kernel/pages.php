@@ -189,26 +189,6 @@ class Pages extends Batch {
         return parent::sort($sort, $keys);
     }
 
-    public function with($key, $value = null) {
-        if (!$this->lot) {
-            return $this;
-        }
-        $deep = is_string($key) && false !== strpos(strtr($key, ["\\." => P]), '.');
-        if (!is_callable($value) && null !== $value) {
-            $value = function () use ($value) {
-                return $value;
-            };
-        }
-        $lot =& $this->lot;
-        $t = tie($value, $this);
-        foreach ($lot as $k => &$v) {
-            $v = is_string($v) && is_file($v) ? ['path' => $v] : (array) $v;
-            $deep ? set($v, $key, $t($this->page($v), $k)) : ($v[$key] = $t($this->page($v), $k));
-        }
-        unset($lot, $v);
-        return $this;
-    }
-
     public static function from(...$lot) {
         if (is_iterable($v = reset($lot))) {
             return new static($v);
@@ -216,7 +196,7 @@ class Pages extends Batch {
         if (!is_string($v) || !is_dir($v)) {
             return new static;
         }
-        $lot = array_replace([LOT . D . 'page', x\page\x(), 0], $lot);
+        $lot = array_replace([LOT . D . 'page', x\page\seek(), 0], $lot);
         $lot[0] = path($lot[0]);
         $lot[3] = false;
         $pages = [];

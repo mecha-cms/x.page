@@ -1,12 +1,5 @@
 <?php
 
-// This file defines function(s) that need to be available immediately. For instance, function `x\page\part()` is often
-// used in Page-related extension(s). For this reason, it has to be made available immediately in all extension(s).
-// If this function is declared in an extension’s `.\index.php` file, it generally becomes available rather late. By
-// that time, related extension(s) that load before the Page extension may already be trying to use it. Declaring
-// function(s) in the `.\engine\plug\hook.php` file loads them automatically when the `Hook` class is used, which occurs
-// even before extension file(s) start coming in.
-
 namespace x\page {
     // Returns the number string at the end of the `$path` as an integer if present, else returns `null`
     function part(string $path) {
@@ -16,15 +9,14 @@ namespace x\page {
         }
         return null;
     }
-    function x(array $x = [], $join = ',') {
+    function seek(array $x = [], $join = ',') {
         static $r;
         if (null === $r) {
-            $prefix = __NAMESPACE__ . "\\to\\x\\";
-            $n = \strlen($prefix);
+            $eat = \strlen($left = __NAMESPACE__ . "\\to\\x\\");
             $r = [];
             foreach (\get_defined_functions()['user'] as $v) {
-                if (0 === \strpos($v, $prefix)) {
-                    $r[\substr($v, $n)] = 1;
+                if (0 === \strpos($v, $left)) {
+                    $r[\substr($v, $eat)] = 1;
                 }
             }
             $r = \array_keys(\array_filter(\array_replace($r, $x)));
@@ -41,6 +33,11 @@ namespace x\page\from\x {
     function txt($content) {
         return \From::page($content, true);
     }
+}
+
+namespace x\page\seek {
+    function id(string $path) {}
+    function path(int $id) {}
 }
 
 namespace x\page\to\x {
