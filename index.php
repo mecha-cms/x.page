@@ -73,7 +73,7 @@ namespace x\page {
             $page = new \Page($file);
             $chunk = $page->chunk ?? 5;
             $deep = $page->deep ?? 0;
-            $sort = \array_replace([1, 'path'], (array) ($page->sort ?? []));
+            $sort = \patch([1, 'path'], (array) ($page->sort ?? []));
             \lot('page', $page);
             \lot('t')[] = $page->title;
             \State::set('has', [

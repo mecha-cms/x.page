@@ -56,7 +56,7 @@ class Page extends File {
         parent::__construct($path);
         static::$c[$id = spl_object_id($this)] = static::$h[$id] = [];
         foreach (array_slice(parent::c3n(), 0, -1) as $v) {
-            $this->lot = array_replace_recursive($this->lot ?? [], (array) State::get('x.' . ($h = c2f($v)) . '.lot', true), $lot);
+            $this->lot = patch($this->lot ?? [], (array) State::get('x.' . ($h = c2f($v)) . '.lot', true), $lot);
             static::$h[$id][] = $h;
         }
         unset($this->lot['path']);
@@ -221,7 +221,7 @@ class Page extends File {
             if (null === ($lot = $this->_from($this->file->x(), $content))) {
                 $lot = ['content' => $content];
             }
-            $this->lot = array_replace_recursive($this->lot ?? [], is_string($lot) ? ['content' => $lot] : (array) $lot);
+            $this->lot = patch($this->lot ?? [], is_string($lot) ? ['content' => $lot] : (array) $lot);
         }
         return $this->lot[$key] ?? null;
     }

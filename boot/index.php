@@ -19,7 +19,7 @@ namespace x\page {
                     $r[\substr($v, $eat)] = 1;
                 }
             }
-            $r = \array_keys(\array_filter(\array_replace($r, $x)));
+            $r = \array_keys(\array_filter(\patch($r, $x)));
             $r && \sort($r);
         }
         return false === $join ? $r : \implode($join, $r);

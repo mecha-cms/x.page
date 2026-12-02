@@ -22,6 +22,6 @@ From::_('page', static function (?string $value, $array = false) {
         return null;
     }
     $content = trim($content, "\n");
-    $lot = array_replace("" !== $content ? ['content' => $content] : [], $lot);
+    $lot = patch("" !== $content ? ['content' => $content] : [], $lot);
     return $array ? $lot : o($lot);
 });

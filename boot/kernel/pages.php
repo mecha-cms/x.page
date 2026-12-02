@@ -79,7 +79,7 @@ class Pages extends Batch {
     }
 
     public function find($valid) {
-        return parent::find(tie(function ($v, $k) use ($valid) {
+        return parent::find(pin(function ($v, $k) use ($valid) {
             return hit($valid, [$this->page($v), $k], $this);
         }, $this));
     }
@@ -95,7 +95,7 @@ class Pages extends Batch {
     }
 
     public function is($valid, $keys = false) {
-        return parent::is(tie(function ($v, $k) use ($valid) {
+        return parent::is(pin(function ($v, $k) use ($valid) {
             return hit($valid, [$this->page($v), $k], $this);
         }, $this), $keys);
     }
@@ -109,13 +109,13 @@ class Pages extends Batch {
     }
 
     public function map(callable $at) {
-        return parent::map(tie(function ($v, $k) use ($at) {
+        return parent::map(pin(function ($v, $k) use ($at) {
             return hit($at, [$this->page($v), $k], $this);
         }, $this));
     }
 
     public function not($valid, $keys = false) {
-        return parent::not(tie(function ($v, $k) use ($valid) {
+        return parent::not(pin(function ($v, $k) use ($valid) {
             return hit($valid, [$this->page($v), $k], $this);
         }, $this), $keys);
     }
@@ -152,7 +152,7 @@ class Pages extends Batch {
 
     public function sort($sort = 1, $keys = false) {
         if (count($lot = $this->lot) > 1) {
-            $sort = is_array($sort) ? array_replace([1, 'path', null], $sort) : (is_callable($sort) ? $sort : [$sort, 'path', null]);
+            $sort = is_array($sort) ? patch([1, 'path', null], $sort) : (is_callable($sort) ? $sort : [$sort, 'path', null]);
             if ($deep = is_string($sort[1]) && false !== strpos($v = strtr($sort[1], ["\\." => P]), '.')) {
                 $key = explode('.', $v, 2);
                 $key[0] = strtr($key[0], [P => "\\."]);
@@ -196,7 +196,7 @@ class Pages extends Batch {
         if (!is_string($v) || !is_dir($v)) {
             return new static;
         }
-        $lot = array_replace([LOT . D . 'page', x\page\seek(), 0], $lot);
+        $lot = patch([LOT . D . 'page', x\page\seek(), 0], $lot);
         $lot[0] = path($lot[0]);
         $lot[3] = false;
         $pages = [];
