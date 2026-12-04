@@ -275,7 +275,7 @@ class Page extends File {
         return null;
     }
 
-    public function time(?string $pattern = null, ?int $time = null) {
+    public function time(?string $pattern = null) {
         $name = (string) $this->name();
         if ($name && '-' !== $name[0] && strspn($name, '-0123456789') === strlen($name)) {
             $d = DateTime::createFromFormat('Y-m-d-H-i-s', $name);
