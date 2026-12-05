@@ -109,7 +109,7 @@ class Page extends File {
         if (!$this->file->exist()) {
             return null;
         }
-        $x ??= x\page\seek();
+        $x ??= x\page\x();
         if ($path = $this->offsetGet(__FUNCTION__)) {
             if (is_array($path) || (is_string($path) && is_dir($path))) {
                 return Pages::from($path, $x, $deep);
@@ -152,7 +152,7 @@ class Page extends File {
     public function getIterator(): Traversable {
         if ($this->file->exist()) {
             $this->offsetGet("");
-            foreach (g(dirname($path = $this->path) . D . pathinfo($path, PATHINFO_FILENAME) . D . '+', x\page\seek()) as $k => $v) {
+            foreach (g(dirname($path = $this->path) . D . pathinfo($path, PATHINFO_FILENAME) . D . '+', x\page\x()) as $k => $v) {
                 $this->offsetGet($k);
             }
         }
@@ -206,7 +206,7 @@ class Page extends File {
         }
         if ($this->file->exist()) {
             // Prioritize data from a file…
-            if ($k = exist(dirname($path = $this->path) . D . pathinfo($path, PATHINFO_FILENAME) . D . '+' . D . $key . '.{' . x\page\seek() . '}', 1)) {
+            if ($k = exist(dirname($path = $this->path) . D . pathinfo($path, PATHINFO_FILENAME) . D . '+' . D . $key . '.{' . x\page\x() . '}', 1)) {
                 if (0 === filesize($k)) {
                     return null;
                 }
@@ -255,7 +255,7 @@ class Page extends File {
             }
             return null;
         }
-        if ($path = exist(dirname($this->path) . '.{' . x\page\seek() . '}', 1)) {
+        if ($path = exist(dirname($this->path) . '.{' . x\page\x() . '}', 1)) {
             return new static($path, $lot);
         }
         return null;

@@ -1,7 +1,6 @@
 <?php
 
 namespace x\page {
-    // Returns the number string at the end of the `$path` as an integer if present, else returns `null`
     function part(string $path) {
         $part = \trim(\strrchr($path, '/') ?: $path, '/');
         if ("" !== $part && '0' !== $part[0] && \strspn($part, '0123456789') === \strlen($part) && ($part = (int) $part) > 0) {
@@ -9,7 +8,7 @@ namespace x\page {
         }
         return null;
     }
-    function seek(array $x = [], $join = ',') {
+    function x(array $x = [], $join = ',') {
         static $r;
         if (null === $r) {
             $eat = \strlen($left = __NAMESPACE__ . "\\to\\x\\");
