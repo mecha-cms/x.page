@@ -196,7 +196,7 @@ class Pages extends Batch {
         if (!is_string($v) || !is_dir($v)) {
             return new static;
         }
-        $lot = patch([LOT . D . 'page', x\page\seek(), 0], $lot);
+        $lot = patch([LOT . D . 'page', x\page\e8s(), 0], $lot);
         $lot[0] = path($lot[0]);
         $lot[3] = false;
         $pages = [];
