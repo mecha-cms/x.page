@@ -14,7 +14,7 @@ namespace {
     $home = \trim($state->home ?? 'index', '/');
     if ($part = \x\page\part($path = \trim(\rawurldecode($link->path ?? $home), '/'))) {
         $path = \substr($path, 0, -\strlen('/' . $part));
-        if (\exist(\LOT . \D . 'page' . \D . $path . \D . '{#,}' . $part . '.{' . \x\page\seek() . '}', 1)) {
+        if (\exist(\LOT . \D . 'page' . \D . $path . \D . '{#,}' . $part . '.{' . \x\page\e8s() . '}', 1)) {
             $path .= '/' . $part;
             unset($part);
         }
@@ -57,7 +57,7 @@ namespace x\page {
         if ($part = part($route)) {
             $home = \substr($home, 0, -\strlen('/' . $part));
             $path = \substr($path, 0, -\strlen('/' . $part));
-            if (\exist(\dirname($r) . \D . '{#,}' . \basename($r) . '.{' . seek() . '}', 1)) {
+            if (\exist(\dirname($r) . \D . '{#,}' . \basename($r) . '.{' . e8s() . '}', 1)) {
                 $home .= '/' . $part;
                 $path .= '/' . $part;
                 unset($part);
@@ -69,7 +69,7 @@ namespace x\page {
         if ($at <= 0 && $home === $path) {
             \kick('/' . $query . $hash); // Redirect to home page
         }
-        if ($file = \exist(\dirname($r) . \D . '{#,}' . \basename($r) . '.{' . seek() . '}', 1)) {
+        if ($file = \exist(\dirname($r) . \D . '{#,}' . \basename($r) . '.{' . e8s() . '}', 1)) {
             $page = new \Page($file);
             $chunk = $page->chunk ?? 5;
             $deep = $page->deep ?? 0;
@@ -77,7 +77,7 @@ namespace x\page {
             \lot('page', $page);
             \lot('t')[] = $page->title;
             \State::set('has', [
-                'pages' => $at < 0 && \q($page->children(seek())) > 0,
+                'pages' => $at < 0 && \q($page->children(e8s())) > 0,
                 'parent' => !!$page->parent
             ]);
             if ($at >= 0) {
@@ -85,7 +85,7 @@ namespace x\page {
                 if (\is_file(\dirname($file) . \D . \pathinfo($file, \PATHINFO_FILENAME) . \D . '.' . $page->file->x)) {
                     \kick('/' . $path . $query . $hash);
                 }
-                if ($pages = $page->children(seek(), $deep)) {
+                if ($pages = $page->children(e8s(), $deep)) {
                     $pages = $pages->sort($sort);
                 } else {
                     $pages = new \Pages;

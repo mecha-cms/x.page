@@ -1,15 +1,7 @@
 <?php
 
 namespace x\page {
-    // Returns the number string at the end of the `$path` as an integer if present, else returns `null`
-    function part(string $path) {
-        $part = \trim(\strrchr($path, '/') ?: $path, '/');
-        if ("" !== $part && '0' !== $part[0] && \strspn($part, '0123456789') === \strlen($part) && ($part = (int) $part) > 0) {
-            return $part;
-        }
-        return null;
-    }
-    function seek(array $x = [], $join = ',') {
+    function e8s(array $x = [], $join = ',') {
         static $r;
         if (null === $r) {
             $eat = \strlen($left = __NAMESPACE__ . "\\to\\x\\");
@@ -23,6 +15,14 @@ namespace x\page {
             $r && \sort($r);
         }
         return false === $join ? $r : \implode($join, $r);
+    }
+    // Returns the number string at the end of the `$path` as an integer if present, else returns `null`
+    function part(string $path) {
+        $part = \trim(\strrchr($path, '/') ?: $path, '/');
+        if ("" !== $part && '0' !== $part[0] && \strspn($part, '0123456789') === \strlen($part) && ($part = (int) $part) > 0) {
+            return $part;
+        }
+        return null;
     }
 }
 
