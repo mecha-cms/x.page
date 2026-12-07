@@ -76,6 +76,9 @@ namespace x\page {
             $sort = \patch([1, 'path'], (array) ($page->sort ?? []));
             \lot('page', $page);
             \lot('t')[] = $page->title;
+            if ($at > 0) {
+                \lot('t')[] = \i('Page %d', [$part]);
+            }
             \State::set('has', [
                 'pages' => $at < 0 && \q($page->children(x())) > 0,
                 'parent' => !!$page->parent
