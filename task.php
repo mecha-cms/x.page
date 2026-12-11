@@ -35,7 +35,12 @@ if ('POST' === $_SERVER['REQUEST_METHOD'] && is_array($r = $_POST['x']['page'] ?
                 throw new RuntimeException('Failed to create folder: `' . $d . '`');
             }
             $name = basename($f, '.' . $x);
-            $ff = $d . D . ('kind' === $name ? 'tags' : $name) . '.';
+            if ('kind' === $name) {
+                $name = 'tags';
+            } else if ('view' === $name) {
+                $name = 'visit';
+            }
+            $ff = $d . D . $name . '.';
             if (0 === filesize($f)) {
                 if (!rename($f, $fff = $ff . 'txt')) {
                     throw new RuntimeException('Failed to move file: `' . $f . '`');
