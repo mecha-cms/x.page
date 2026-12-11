@@ -47,8 +47,8 @@ namespace x\page {
             return $content;
         }
         // No part of the path can start with a `#` or `~`
-        $test = '/' . \rawurldecode($path = \trim($path ?? "", '/'));
-        if (false !== \strpos($test, '/#') || false !== \strpos($test, '/~')) {
+        $p = '/' . \rawurldecode($path = \trim($path ?? "", '/'));
+        if (false !== \strpos($p, '/#') || false !== \strpos($p, '/~')) {
             return 404;
         }
         \extract(\lot(), \EXTR_SKIP);

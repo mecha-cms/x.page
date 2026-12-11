@@ -278,14 +278,11 @@ class Page extends File {
     public function time(?string $pattern = null) {
         $name = (string) $this->name();
         if ($name && '-' !== $name[0] && strspn($name, '-0123456789') === strlen($name)) {
-            $d = DateTime::createFromFormat('Y-m-d-H-i-s', $name);
+            extract(lot(), EXTR_SKIP);
+            $name = implode('-', explode('-', $name) + ['1970', '01', '01', '00', '00', '00']);
+            $d = DateTime::createFromFormat('Y-m-d-H-i-s', $name, new DateTimeZone($state->zone));
             if ($d && $name === $d->format('Y-m-d-H-i-s')) {
                 $t = new Time($d->format('Y-m-d H:i:s'));
-            } else {
-                $d = DateTime::createFromFormat('Y-m-d', $name);
-                if ($d && $name === $d->format('Y-m-d')) {
-                    $t = new Time($d->format('Y-m-d H:i:s'));
-                }
             }
         }
         if (!isset($t)) {

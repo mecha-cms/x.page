@@ -8,7 +8,7 @@ namespace x\page {
         }
         return null;
     }
-    function x(array $x = [], $join = ',') {
+    function x($join = ',') {
         static $r;
         if (null === $r) {
             $eat = \strlen($left = __NAMESPACE__ . "\\to\\x\\");
@@ -18,8 +18,9 @@ namespace x\page {
                     $r[\substr($v, $eat)] = 1;
                 }
             }
-            $r = \array_keys(\array_filter(\patch($r, $x)));
-            $r && \sort($r);
+            if ($r = \array_keys($r)) {
+                \sort($r);
+            }
         }
         return false === $join ? $r : \implode($join, $r);
     }
