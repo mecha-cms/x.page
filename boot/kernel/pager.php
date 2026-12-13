@@ -7,14 +7,14 @@ class Pager extends Pages {
 
     public function __construct(iterable $lot = [], string $join = ', ') {
         $i = 0;
-        $page = get_class($this->page());
+        $c = get_class($this->page());
         $r = [];
         foreach ($lot as $v) {
             if (is_array($v)) {
                 $r[] = $v['path'] ?? $v;
             } else if (is_string($v) && is_file($v)) {
                 $r[] = stream_resolve_include_path($v);
-            } else if (is_object($v) && is_a($v, $page)) {
+            } else if (is_object($v) && is_a($v, $c)) {
                 $r[] = $v->path;
             }
         }
