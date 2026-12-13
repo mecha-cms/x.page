@@ -131,7 +131,7 @@ class Page extends File {
             return $current;
         }
         if ($route = $this->route(...$lot)) {
-            return 0 === strpos('/' . trim($link->path ?? state('home') ?? 'index', '/') . '/', $route . '/');
+            return 0 === strpos('/' . trim(lot('link')->path ?? state('home') ?? 'index', '/') . '/', $route . '/');
         }
         return false;
     }
