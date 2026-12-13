@@ -131,8 +131,7 @@ class Page extends File {
             return $current;
         }
         if ($route = $this->route(...$lot)) {
-            extract(lot(), EXTR_SKIP);
-            return 0 === strpos('/' . trim($link->path ?? $state->home ?? 'index', '/') . '/', $route . '/');
+            return 0 === strpos('/' . trim($link->path ?? state('home') ?? 'index', '/') . '/', $route . '/');
         }
         return false;
     }
@@ -263,14 +262,15 @@ class Page extends File {
 
     public function route(...$lot) {
         if ($route = $this->__call(__FUNCTION__, $lot)) {
-            return '/' . trim(strtr($route, [D => '/']), '/');
+            $route = trim(strtr($route, D, '/'), '/');
+            return "" !== $route ? strtr(rawurlencode('/' . $route), ['%2F' => '/']) : null;
         }
         if ($path = $this->file->exist()) {
             if (!is_string($name = $this->name())) {
                 return null;
             }
-            $route = trim(strtr(substr(dirname($path) . D, strlen(LOT . D . 'page' . D)), [D => '/']), '/');
-            return '/' . strtr(rawurlencode(("" !== $route ? $route . '/' : "") . $name), ['%2F' => '/']);
+            $route = trim(strtr(substr(dirname($path) . D, strlen(LOT . D . 'page' . D)), D, '/'), '/');
+            return strtr(rawurlencode('/' . ("" !== $route ? $route . '/' : "") . $name), ['%2F' => '/']);
         }
         return null;
     }
@@ -278,9 +278,8 @@ class Page extends File {
     public function time(?string $pattern = null) {
         $name = (string) $this->name();
         if ($name && '-' !== $name[0] && strspn($name, '-0123456789') === strlen($name)) {
-            extract(lot(), EXTR_SKIP);
             $name = implode('-', explode('-', $name) + ['1970', '01', '01', '00', '00', '00']);
-            $d = DateTime::createFromFormat('Y-m-d-H-i-s', $name, new DateTimeZone($state->zone));
+            $d = DateTime::createFromFormat('Y-m-d-H-i-s', $name, new DateTimeZone(state('zone')));
             if ($d && $name === $d->format('Y-m-d-H-i-s')) {
                 $t = new Time($d->format('Y-m-d H:i:s'));
             }
