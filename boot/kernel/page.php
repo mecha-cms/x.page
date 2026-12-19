@@ -4,7 +4,10 @@ class Page extends File {
 
     protected $lot;
 
-    protected function _from($x, $content) {
+    protected static $c = [];
+    protected static $h = [];
+
+    protected static function _from($x, $content) {
         static $c = [];
         if (isset($c[$x])) {
             return $c[$x]($content);
@@ -13,7 +16,7 @@ class Page extends File {
         return ($c[$x] = function_exists($task = $prefix . $x) ? $task : $prefix . 'txt')($content);
     }
 
-    protected function _to($x, $lot) {
+    protected static function _to($x, $lot) {
         static $c = [];
         if (isset($c[$x])) {
             return $c[$x]($lot);
@@ -26,7 +29,7 @@ class Page extends File {
         if (parent::_($kin)) {
             return parent::__call($kin, $lot);
         }
-        if (parent::_($kin = p2f($kin))) {
+        if (parent::_($kin = k2n($kin))) {
             return parent::__call($kin, $lot);
         }
         if (array_key_exists($k = $kin . ($lot ? json_encode($lot, JSON_FORCE_OBJECT) : ""), $c = static::$c[$id = spl_object_id($this)] ?? [])) {
@@ -47,7 +50,8 @@ class Page extends File {
         return (static::$c[$id][$k] = $value);
     }
 
-    public function __construct($path = null, array $lot = []) {
+    public function __construct(...$lot) {
+        [$path, $lot] = array_replace([null, []], $lot);
         // `new Page([ … ])`
         if (is_iterable($path)) {
             $lot = y($path);
@@ -56,14 +60,14 @@ class Page extends File {
         parent::__construct($path);
         static::$c[$id = spl_object_id($this)] = static::$h[$id] = [];
         foreach (array_slice(parent::c3n(), 0, -1) as $v) {
-            $this->lot = patch($this->lot ?? [], (array) State::get('x.' . ($h = c2f($v)) . '.lot', true), $lot);
+            $this->lot = array_replace_recursive($this->lot ?? [], (array) State::get('x.' . ($h = o2n($v)) . '.lot', true), $lot);
             static::$h[$id][] = $h;
         }
         unset($this->lot['path']);
     }
 
     public function __set(string $key, $value): void {
-        $this->offsetSet(p2f($key), $value);
+        $this->offsetSet(k2n($key), $value);
     }
 
     public function __serialize(): array {
@@ -73,7 +77,7 @@ class Page extends File {
                 if (!is_string($v) || 0 !== strpos($v, PATH . D)) {
                     continue;
                 }
-                $v = '.' . strtr(substr($v, strlen(PATH)), [D => "\\"]);
+                $v = '.' . strtr(substr($v, strlen(PATH)), D, "\\");
             }
             unset($v);
         }
@@ -81,7 +85,7 @@ class Page extends File {
     }
 
     public function __toString(): string {
-        return $this->_to($this->file->x(), y($this->getIterator()));
+        return static::_to($this->file->x() ?? "", y($this->getIterator()));
     }
 
     public function __unserialize(array $lot): void {
@@ -90,7 +94,7 @@ class Page extends File {
                 if (!is_string($v) || 0 !== strpos($v, ".\\")) {
                     continue;
                 }
-                $v = PATH . strtr(substr($v, 1), ["\\" => D]);
+                $v = PATH . strtr(substr($v, 1), "\\", D);
             }
             unset($v);
         }
@@ -98,7 +102,7 @@ class Page extends File {
     }
 
     public function __unset(string $key): void {
-        $this->offsetUnset(p2f($key));
+        $this->offsetUnset(k2n($key));
     }
 
     public function ID(...$lot) {
@@ -131,7 +135,8 @@ class Page extends File {
             return $current;
         }
         if ($route = $this->route(...$lot)) {
-            return 0 === strpos('/' . trim(lot('link')->path ?? state('home') ?? 'index', '/') . '/', $route . '/');
+            static $path = _top('link')->path() ?? state('home') ?? 'index';
+            return 0 === strpos('/' . trim($path, '/') . '/', $route . '/');
         }
         return false;
     }
@@ -164,22 +169,10 @@ class Page extends File {
 
     public function link(...$lot) {
         if ($link = $this->__call(__FUNCTION__, $lot)) {
-            return is_string($link) ? new Link(long($link)) : $link;
+            return is_string($link) ? new Link(_link($link)) : $link;
         }
         if ($route = $this->route(...$lot)) {
-            return new Link(long($route));
-        }
-        return null;
-    }
-
-    public function links(...$lot) {
-        if (is_array($links = $this->__call(__FUNCTION__, $lot))) {
-            array_walk($links, function (&$link) {
-                if (is_string($link)) {
-                    $link = new Link(long($link));
-                }
-            });
-            return $links;
+            return new Link(_link($route));
         }
         return null;
     }
@@ -200,27 +193,27 @@ class Page extends File {
     }
 
     public function offsetGet($key): mixed {
-        if (array_key_exists($key, $this->lot) && (!is_array($r = State::get('x.' . c2f(static::class) . '.lot', true)) || !has($r, $key))) {
+        if (array_key_exists($key, $this->lot) && (!is_array($r = State::get('x.' . o2n(static::class) . '.lot', true)) || !_has($r, $key))) {
             return $this->lot[$key];
         }
         if ($this->file->exist()) {
             // Prioritize data from a file…
-            if ($k = exist(dirname($path = $this->path) . D . pathinfo($path, PATHINFO_FILENAME) . D . '+' . D . $key . '.{' . x\page\x() . '}', 1)) {
+            if ($k = _exist(dirname($path = $this->path) . D . pathinfo($path, PATHINFO_FILENAME) . D . '+' . D . $key . '.{' . x\page\x() . '}', 1)) {
                 if (0 === filesize($k)) {
                     return null;
                 }
                 $v = ("" !== ($v = rtrim(file_get_contents($k)))) ? $v : null;
-                $v = $this->_from(pathinfo($k, PATHINFO_EXTENSION), $v) ?? $v;
+                $v = static::_from(pathinfo($k, PATHINFO_EXTENSION), $v) ?? $v;
                 return ($this->lot[$key] = $v);
             }
             if (0 === filesize($path)) {
                 return null;
             }
             $content = "" !== ($content = rtrim(file_get_contents($path))) ? $content : null;
-            if (null === ($lot = $this->_from($this->file->x(), $content))) {
+            if (null === ($lot = static::_from($this->file->x() ?? "", $content))) {
                 $lot = ['content' => $content];
             }
-            $this->lot = patch($this->lot ?? [], is_string($lot) ? ['content' => $lot] : (array) $lot);
+            $this->lot = array_replace_recursive($this->lot ?? [], is_string($lot) ? ['content' => $lot] : (array) $lot);
         }
         return $this->lot[$key] ?? null;
     }
@@ -254,7 +247,7 @@ class Page extends File {
             }
             return null;
         }
-        if ($path = exist(dirname($this->path) . '.{' . x\page\x() . '}', 1)) {
+        if ($path = _exist(dirname($this->path) . '.{' . x\page\x() . '}', 1)) {
             return new static($path, $lot);
         }
         return null;
@@ -263,23 +256,24 @@ class Page extends File {
     public function route(...$lot) {
         if ($route = $this->__call(__FUNCTION__, $lot)) {
             $route = trim(strtr($route, D, '/'), '/');
-            return "" !== $route ? strtr(rawurlencode('/' . $route), ['%2F' => '/']) : null;
+            return "" !== $route ? '/' . implode('/', _map(explode('/', $route), fn ($v) => rawurlencode($v))) : null;
         }
         if ($path = $this->file->exist()) {
             if (!is_string($name = $this->name())) {
                 return null;
             }
-            $route = trim(strtr(substr(dirname($path) . D, strlen(LOT . D . 'page' . D)), D, '/'), '/');
-            return strtr(rawurlencode('/' . ("" !== $route ? $route . '/' : "") . $name), ['%2F' => '/']);
+            $route = trim(strtr(substr(dirname($path) . D . $name, strlen(LOT . D . 'page' . D)), D, '/'), '/');
+            return "" !== $route ? '/' . implode('/', _map(explode('/', $route), fn ($v) => rawurlencode($v))) : null;
         }
         return null;
     }
 
     public function time(?string $pattern = null) {
+        static $zone = state('zone');
         $name = (string) $this->name();
         if ($name && '-' !== $name[0] && strspn($name, '-0123456789') === strlen($name)) {
             $name = implode('-', explode('-', $name) + ['1970', '01', '01', '00', '00', '00']);
-            $d = DateTime::createFromFormat('Y-m-d-H-i-s', $name, new DateTimeZone(state('zone')));
+            $d = DateTime::createFromFormat('Y-m-d-H-i-s', $name, new DateTimeZone($zone));
             if ($d && $name === $d->format('Y-m-d-H-i-s')) {
                 $t = new Time($d->format('Y-m-d H:i:s'));
             }
@@ -301,9 +295,6 @@ class Page extends File {
     public function x(...$lot) {
         return $this->__call(__FUNCTION__, $lot) ?? $this->file->x(...$lot);
     }
-
-    protected static $c = [];
-    protected static $h = [];
 
     public static function __set_state(array $lot): object {
         if ($path = $lot['path'] ?? null) {

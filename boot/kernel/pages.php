@@ -1,6 +1,6 @@
 <?php
 
-class Pages extends Batch {
+class Pages extends Lot {
 
     protected $data = [];
 
@@ -78,21 +78,23 @@ class Pages extends Batch {
         unset($this->data[$key]);
     }
 
-    public function jsonSerialize(): mixed {
-        return $this->__serialize()['lot'] ?? [];
+    public function _value($value, $key) {
+        if (is_object($value) && is_a($value, $this->page()) && ($v = $value->path)) {
+            return $v;
+        }
+        return $value;
     }
 
-    public function offsetSet($key, $value): void {
-        $v = is_object($v = $value) && is_a($v, get_class($this->page())) ? $v->path : $v;
-        isset($key) ? ($this->lot[$key] = $v) : ($this->lot[] = $v);
+    public function jsonSerialize(): mixed {
+        return $this->__serialize()['lot'] ?? [];
     }
 
     public function page(...$lot) {
         return new Page(...$lot);
     }
 
-    public function value($v, $k) {
-        return $this->page($v);
+    public function value($value, $key) {
+        return $this->page($value);
     }
 
     public static function from(...$lot) {
@@ -102,8 +104,8 @@ class Pages extends Batch {
         if (!is_string($v) || !is_dir($v)) {
             return new static;
         }
-        $lot = patch([LOT . D . 'page', x\page\x(), 0], $lot);
-        $lot[0] = path($lot[0]);
+        $lot = array_replace([LOT . D . 'page', x\page\x(), 0], $lot);
+        $lot[0] = _path($lot[0]);
         $lot[3] = false;
         $pages = [];
         foreach (g(...$lot) as $v) {

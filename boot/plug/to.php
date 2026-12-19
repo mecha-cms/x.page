@@ -21,7 +21,7 @@ To::_('description', static function (?string $value, $max = 200): ?string {
     $r = "";
     $stack = [];
     // <https://html.spec.whatwg.org/multipage/syntax.html#void-elements>
-    foreach (apart($value, $raw, $void) as $v) {
+    foreach (_apart($value, $raw, $void) as $v) {
         if (-1 === $v[1]) {
             if ($c >= $max[0]) {
                 break;
@@ -44,7 +44,7 @@ To::_('description', static function (?string $value, $max = 200): ?string {
             }
         }
         if (1 === $v[1]) {
-            $k = rtrim(substr($v[0], 1, strcspn($v[0], " \n\r\t>", 1)), '/');
+            $k = rtrim(substr($v[0], 1, strcspn($v[0], " \f\n\r\t\v>", 1)), '/');
             if ('br' === $k || 'hr' === $k) {
                 $c += 1;
                 $r .= ' ';
@@ -56,7 +56,7 @@ To::_('description', static function (?string $value, $max = 200): ?string {
             continue;
         }
         if (2 === $v[1]) {
-            $k = rtrim(substr($v[0], 1, strcspn($v[0], " \n\r\t>", 1)), '/');
+            $k = rtrim(substr($v[0], 1, strcspn($v[0], " \f\n\r\t\v>", 1)), '/');
             if (!in_array(trim($k, '/'), $keep, true)) {
                 continue;
             }
@@ -94,8 +94,8 @@ To::_('title', static function (?string $value): ?string {
     if ("" === ($value = w(trim($value ?? "")) ?? "")) {
         return null;
     }
-    $r = function_exists('mb_convert_case') ? mb_convert_case($value, MB_CASE_TITLE) : ucwords($value);
+    $r = function_exists($f = 'mb_convert_case') ? $f($value, MB_CASE_TITLE) : ucwords($value);
     // Convert to abbreviation if all case(s) are in upper
-    $r = u($r) === $r ? strtr($r, [' ' => ""]) : $r;
+    $r = $r === u($r) ? strtr($r, [' ' => ""]) : $r;
     return "" !== $r ? $r : null;
 });

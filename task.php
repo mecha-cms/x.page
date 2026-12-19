@@ -8,10 +8,10 @@ if ('POST' === $_SERVER['REQUEST_METHOD'] && is_array($r = $_POST['x']['page'] ?
     $style = $r['state']['x'] ?? 'txt';
     if ($keep = !empty($r['state']['keep'])) {
         foreach ($r['files'] as $k => $v) {
-            if (!is_string($k) || !is_file($f = path(LOT . $k))) {
+            if (!is_string($k) || !is_file($f = LOT . $k)) {
                 throw new RuntimeException('Not a file: `' . $f . '`');
             }
-            $ff = LOT . D . 'trash' . D . date('Y-m-d') . D . 'lot' . strtr($k, ['/' => D]);
+            $ff = LOT . D . 'trash' . D . date('Y-m-d') . D . 'lot' . strtr($k, '/', D);
             if (!is_dir($d = dirname($ff)) && !mkdir($d, 0700, true) && !is_dir($d)) {
                 throw new RuntimeException('Failed to create folder: `' . $d . '`');
             }
@@ -25,7 +25,7 @@ if ('POST' === $_SERVER['REQUEST_METHOD'] && is_array($r = $_POST['x']['page'] ?
         // Ensure that every target file resolves to a regular file located within the `LOT` directory. A crafted file
         // key may otherwise contain parent directory segment(s) that escape `LOT` and let the conversion routine below
         // overwrite and delete arbitrary file(s) on the server.
-        if (!is_string($k) || !is_file($f = path(LOT . $k))) {
+        if (!is_string($k) || !is_file($f = LOT . $k)) {
             throw new RuntimeException('Invalid file: `' . $f . '`');
         }
         $x = pathinfo($f, PATHINFO_EXTENSION);
@@ -49,7 +49,7 @@ if ('POST' === $_SERVER['REQUEST_METHOD'] && is_array($r = $_POST['x']['page'] ?
                 continue;
             }
             $v = trim(file_get_contents($f));
-            if ('null' === $v || function_exists('json_validate') && json_validate($v) || null !== json_decode($v)) {
+            if ('null' === $v || json_validate($v)) {
                 if (!rename($f, $fff = $ff . 'json')) {
                     throw new RuntimeException('Failed to move file: `' . $f . '`');
                 }
@@ -130,7 +130,7 @@ if ('POST' === $_SERVER['REQUEST_METHOD'] && is_array($r = $_POST['x']['page'] ?
             throw new RuntimeException('Failed to delete file: `' . $f . '`');
         }
     }
-    kick(To::query([
+    _kick(To::query([
         'keep' => $keep ? 1 : 0,
         'next' => 'true',
         'x' => $r['state']['x'] ?? 'txt'
@@ -150,7 +150,7 @@ if (!($count = count($lot))) {
         unlink(__FILE__);
     }
     if (!empty($_GET)) {
-        kick('/');
+        _kick('/');
     }
     return;
 }
@@ -278,7 +278,7 @@ foreach ($lot as $k => $v) {
     }
     $route = '/' . strtr(substr($k, strlen(LOT . D)), [D => '/']);
     $s .= '<li>';
-    $s .= '<code>.' . htmlspecialchars(strtr($route, ['/' => "\\"])) . '</code>';
+    $s .= '<code>.' . htmlspecialchars(strtr($route, '/', "\\")) . '</code>';
     $s .= '<input name="x[page][files][' . htmlspecialchars($route) . ']" type="hidden" value="1">';
     $s .= '</li>';
     --$chunk;
