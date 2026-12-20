@@ -8,7 +8,7 @@ namespace {
     $home = trim($state->home ?? 'index', '/');
     if ($part = x\page\part($path = trim(rawurldecode($link->path ?? $home), '/'))) {
         $path = substr($path, 0, -strlen('/' . $part));
-        if (_exist(LOT . D . 'page' . D . $path . D . '{#,}' . $part . '.{' . x\page\x() . '}', 1)) {
+        if (_exist(LOT . D . 'page' . D . $path . D . '{!,#,}' . $part . '.{' . x\page\x() . '}', 1)) {
             $path .= '/' . $part;
             unset($part);
         }
@@ -30,9 +30,9 @@ namespace x\page {
     use function _kick, _lot, i, q;
     use function array_replace, basename, dirname, extract, is_file, pathinfo, rawurldecode, strlen, strpos, substr, trim;
     function route($content, $path, $query, $hash) {
-        // No part of the path can start with a `#` or `~`
+        // No part of the path can start with a `!`, `#`, and `~`
         $p = '/' . rawurldecode(trim($path ?? "", '/'));
-        if (false !== strpos($p, '/#') || false !== strpos($p, '/~')) {
+        if (false !== strpos($p, '/!') || false !== strpos($p, '/#') || false !== strpos($p, '/~')) {
             return 404;
         }
         return Hook::hit('route.page', [$content, $path, $query, $hash]);
@@ -56,7 +56,7 @@ namespace x\page {
         $r = LOT . D . 'page' . D . rawurldecode($path ?: $home);
         if ($part = part($path ?: $home)) {
             $path = substr($path, 0, -strlen('/' . $part));
-            if (_exist(dirname($r) . D . '{#,}' . basename($r) . '.{' . x() . '}', 1)) {
+            if (_exist(dirname($r) . D . '{!,#,}' . basename($r) . '.{' . x() . '}', 1)) {
                 $path .= '/' . $part;
                 unset($part);
             } else {
@@ -67,7 +67,7 @@ namespace x\page {
         if ($at <= 0 && $home === $path) {
             _kick('/' . $query . $hash); // Redirect to home page
         }
-        if ($file = _exist(dirname($r) . D . '{#,}' . basename($r) . '.{' . x() . '}', 1)) {
+        if ($file = _exist(dirname($r) . D . '{!,#,}' . basename($r) . '.{' . x() . '}', 1)) {
             $page = new Page($file);
             $chunk = $page->chunk ?? 5;
             $deep = $page->deep ?? 0;

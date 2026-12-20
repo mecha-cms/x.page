@@ -185,7 +185,7 @@ class Page extends File {
         if ('~' === ($name[0] ?? 0)) {
             return null;
         }
-        return '#' === ($name[0] ?? 0) ? substr($name, 1) : $name;
+        return false !== strpos('!#', $name[0] ?? P) ? substr($name, 1) : $name;
     }
 
     public function offsetExists($key): bool {
