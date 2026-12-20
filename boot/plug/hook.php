@@ -1,10 +1,6 @@
-<?php namespace x\page\hook;
+<?php
 
-use Hook;
-use function _top, state;
-use function strpos, trim;
-
-function page__is__archive($value) {
+Hook::set('page.is.archive', function ($value) {
     if (null !== $value) {
         return $value;
     }
@@ -12,9 +8,9 @@ function page__is__archive($value) {
         return '#' === ($name[0] ?? 0);
     }
     return false;
-}
+}, 2);
 
-function page__is__current($value) {
+Hook::set('page.is.current', function ($value) {
     if (null !== $value) {
         return $value;
     }
@@ -23,9 +19,19 @@ function page__is__current($value) {
         return 0 === strpos('/' . trim($path, '/') . '/', $route . '/');
     }
     return false;
-}
+}, 2);
 
-function page__is__home($value) {
+Hook::set('page.is.draft', function ($value) {
+    if (null !== $value) {
+        return $value;
+    }
+    if ($name = $this->file->name()) {
+        return '~' === ($name[0] ?? 0);
+    }
+    return false;
+}, 2);
+
+Hook::set('page.is.home', function ($value) {
     if (null !== $value) {
         return $value;
     }
@@ -33,9 +39,9 @@ function page__is__home($value) {
         return $name === trim(state('home'), '/');
     }
     return false;
-}
+}, 2);
 
-function page__is__sticky($value) {
+Hook::set('page.is.sticky', function ($value) {
     if (null !== $value) {
         return $value;
     }
@@ -43,9 +49,4 @@ function page__is__sticky($value) {
         return '!' === ($name[0] ?? 0);
     }
     return false;
-}
-
-Hook::set('page.is.archive', page__is__archive(...), 2);
-Hook::set('page.is.current', page__is__current(...), 2);
-Hook::set('page.is.home', page__is__home(...), 2);
-Hook::set('page.is.sticky', page__is__sticky(...), 2);
+}, 2);
