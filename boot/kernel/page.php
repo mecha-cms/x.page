@@ -40,12 +40,16 @@ class Page extends File {
             return $value;
         }
         foreach ($hooks as $h) {
-            if (null !== ($v = Hook::hit($h . '.' . $kin, [$value, $lot], $this))) {
-                if ($lot && !is_string($v) && is_callable($v)) {
-                    $v = $v(...$lot);
+            if (null !== ($r = Hook::hit($h . '.' . $kin, [$value, $lot], $this))) {
+                if ($lot && !is_string($r) && is_callable($r)) {
+                    $r = $r(...$lot);
                 }
-                $value = $v;
             }
+            // `$page->foo('bar.baz')`
+            if (is_string($key = array_shift($lot))) {
+                $r = Hook::hit($h . '.' . $kin . '.' . $key, [is_array($r) ? _get($r, $kin . '.' . $key) : $r, $lot], $this);
+            }
+            $value = $r;
         }
         return (static::$c[$id][$k] = $value);
     }
@@ -128,17 +132,6 @@ class Page extends File {
 
     public function content(...$lot) {
         return $this->__call(__FUNCTION__, $lot);
-    }
-
-    public function current(...$lot) {
-        if (null !== ($current = $this->__call(__FUNCTION__, $lot))) {
-            return $current;
-        }
-        if ($route = $this->route(...$lot)) {
-            static $path = _top('link')->path() ?? state('home') ?? 'index';
-            return 0 === strpos('/' . trim($path, '/') . '/', $route . '/');
-        }
-        return false;
     }
 
     public function exist(...$lot) {

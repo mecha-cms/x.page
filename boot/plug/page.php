@@ -1,9 +1,9 @@
-<?php
+<?php namespace x\page;
 
-Page::_('links', function () {
-    if (!$path = $this->path) {
-        return null;
-    }
+use Link, Lot, Page;
+use function is_string;
+
+function __links() {
     if (!$links = $this->offsetGet('links')) {
         return null;
     }
@@ -14,4 +14,6 @@ Page::_('links', function () {
         }
     }
     return new Lot($lot);
-});
+}
+
+Page::_('links', __links(...));
