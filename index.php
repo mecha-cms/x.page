@@ -53,8 +53,8 @@ namespace x\page {
         extract(_top(), EXTR_SKIP);
         $home = trim($state->home ?? 'index', '/');
         $path = trim($path ?? "", '/');
-        $r = LOT . D . 'page' . D . rawurldecode($path ?: $home);
-        if ($part = part($path ?: $home)) {
+        $r = LOT . D . 'page' . D . rawurldecode("" !== $path ? $path : $home);
+        if ($part = part("" !== $path ? $path : $home)) {
             $path = substr($path, 0, -strlen('/' . $part));
             if (_exist(dirname($r) . D . '{!,#,}' . basename($r) . '.{' . x() . '}', 1)) {
                 $path .= '/' . $part;
@@ -93,7 +93,7 @@ namespace x\page {
                 }
                 $pager = Pager::from($pages);
                 $pager->hash = $hash;
-                $pager->path = $path ?: $home;
+                $pager->path = "" !== $path ? $path : $home;
                 $pager->query = $query;
                 _top('pager', $pager = $pager->chunk($chunk, $at));
                 _top('pages', $pages = $pages->chunk($chunk, $at));
