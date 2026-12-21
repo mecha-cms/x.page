@@ -1,6 +1,6 @@
 <?php namespace x\page;
 
-use Link, Lot, Page;
+use Batch, Link, Page;
 use function is_string;
 
 function __links() {
@@ -13,7 +13,7 @@ function __links() {
             $lot[$link] = new Link($link);
         }
     }
-    return new Lot($lot);
+    return new Batch($lot);
 }
 
 Page::_('links', __links(...));

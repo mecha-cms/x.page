@@ -152,7 +152,7 @@ class Pager extends Pages {
         $hash = $this->hash ?? "";
         $path = $this->path ?? "";
         $query = $this->query ?? "";
-        return $this->link->base() . $path . ($part > 0 ? '/' . $part : "") . $query . $hash;
+        return $this->link->to($path . ($part > 0 ? '/' . $part : ""), $query, $hash);
     }
 
 }
